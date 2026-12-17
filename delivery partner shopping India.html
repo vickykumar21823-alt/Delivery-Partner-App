@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VastraExpress - Delivery Partner Panel</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --green: #0f9d58;
+            --green-dark: #0b7a43;
+            --green-soft: #f0fdf4;
+            --orange: #f97316;
+            --red: #dc2626;
+            --blue: #2563eb;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+            line-height: 1.45;
+        }
+
+        /* Header */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 120;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        }
+
+        .brand-logo {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--green-dark);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .brand-logo span { color: var(--orange); }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            border: 1px solid #bbf7d0;
+            background: var(--green-soft);
+            color: var(--green-dark);
+            white-space: nowrap;
+        }
+        .status-pill.offline {
+            background: #fef2f2;
+            color: var(--red);
+            border-color: #fecaca;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            position: relative;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .badge-cnt {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--orange);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            min-width: 17px;
+            height: 17px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* Views */
+        .sec-view {
+            display: none;
+            padding: 12px 14px;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+        .sec-view.active { display: block; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card-head {
+            font-size: 14px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+        @media (min-width: 768px) {
+            .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 11px; }
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--green);
+            border-radius: 10px;
+            padding: 10px 11px;
+        }
+        .kpi-card.alt { border-left-color: var(--orange); }
+        .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+        .kpi-val { font-size: 17px; font-weight: 900; margin-top: 2px; color: var(--text); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 768px) {
+            .grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .field { margin-bottom: 10px; }
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #334155;
+        }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #ffffff;
+            color: var(--text);
+            outline: none;
+        }
+
+        .btn {
+            padding: 9px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-lg { padding: 12px 14px; font-size: 14px; }
+        .btn-full { width: 100%; }
+        .btn-green { background: var(--green); color: #ffffff; }
+        .btn-orange { background: var(--orange); color: #ffffff; }
+        .btn-blue { background: var(--blue); color: #ffffff; }
+        .btn-red { background: var(--red); color: #ffffff; }
+        .btn-outline {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Tabs Row */
+        .tabs-scroll {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .tabs-scroll::-webkit-scrollbar { display: none; }
+
+        .tab-chip {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .tab-chip.active {
+            background: var(--green);
+            color: #ffffff;
+            border-color: var(--green);
+        }
+
+        /* Order Card */
+        .order-box {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: var(--card);
+        }
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 900;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+        .order-meta { font-size: 12px; color: #334155; margin-bottom: 8px; }
+        .order-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 20px 12px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Modal */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 300;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-sheet {
+            background: #ffffff;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 18px 18px 0 0;
+            padding: 16px;
+        }
+        .modal-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 7px 0;
+            z-index: 200;
+            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+        }
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--muted);
+            cursor: pointer;
+        }
+        .nav-btn.active { color: var(--green-dark); }
+        .nav-btn span.ico { font-size: 16px; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header class="top-header">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <div class="brand-logo" onclick="openNavSection('viewHome', document.querySelectorAll('.nav-btn')[0])">
+                Vastra<span>Partner</span>
+            </div>
+            <div class="status-pill offline" id="headerDutyBadge">OFFLINE</div>
+        </div>
+        <div class="header-actions">
+            <select id="langSwitcher" onchange="applyLanguageMode()" style="padding:5px 7px; border:1px solid var(--border); border-radius:7px; font-size:11px; font-weight:800;">
+                <option value="hi">हिंदी / Hinglish</option>
+                <option value="en">English</option>
+            </select>
+            <button type="button" class="icon-btn" onclick="openModal('notifModal')">
+                🔔<span class="badge-cnt" id="notifCountBadge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 1. HOME DASHBOARD & ONLINE/OFFLINE -->
+    <main id="viewHome" class="sec-view active">
+        <div class="card">
+            <div class="card-head">
+                <span>Duty & Live Availability Control</span>
+                <span style="font-size:11px; font-weight:800; color:var(--blue);" id="partnerApprovalBadge">Status: Pending Verification</span>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:10px;">
+                <button type="button" class="btn btn-lg btn-green" onclick="setDutyOnline(true)">Go Online</button>
+                <button type="button" class="btn btn-lg btn-red" onclick="setDutyOnline(false)">Go Offline</button>
+            </div>
+
+            <div class="grid-3">
+                <div class="field">
+                    <label>Availability Mode</label>
+                    <select id="availModeSelect" onchange="saveDutySettings()">
+                        <option value="Available for Orders">Available for Orders</option>
+                        <option value="Busy">Busy</option>
+                        <option value="Break Mode">Break Mode</option>
+                        <option value="Temporary Pause">Temporary Pause</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Working Hours</label>
+                    <input type="text" id="workingHoursInp" placeholder="e.g. 9 AM - 9 PM" onchange="saveDutySettings()">
+                </div>
+                <div class="field">
+                    <label>Preferred Delivery Area</label>
+                    <input type="text" id="preferredAreaInp" placeholder="Area / PIN Code" onchange="saveDutySettings()">
+                </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--surface); padding:9px; border-radius:9px; border:1px solid var(--border); font-size:12px;">
+                <span id="liveGpsSummary">GPS Location: Not shared yet</span>
+                <button type="button" class="btn btn-blue" style="padding:6px 10px; font-size:11px;" onclick="requestPartnerLocation()">Share Live GPS</button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Aaj Ki Kul Delivery</div><div class="kpi-val" id="dTodayTotal">0</div></div>
+            <div class="kpi-card alt"><div class="kpi-label">Aaj Poori Delivery</div><div class="kpi-val" id="dTodayDone">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pending Deliveries</div><div class="kpi-val" id="dPending">0</div></div>
+            <div class="kpi-card alt"><div class="kpi-label">Active Orders</div><div class="kpi-val" id="dActive">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Cancelled Orders</div><div class="kpi-val" id="dCancelled">0</div></div>
+            <div class="kpi-card alt"><div class="kpi-label">Aaj Ki Kamai</div><div class="kpi-val" id="dEarnToday">₹0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Is Hafte Ki Kamai</div><div class="kpi-val" id="dEarnWeek">₹0</div></div>
+            <div class="kpi-card alt"><div class="kpi-label">Is Mahine Ki Kamai</div><div class="kpi-val" id="dEarnMonth">₹0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Kul Kamai</div><div class="kpi-val" id="dEarnTotal">₹0</div></div>
+            <div class="kpi-card alt"><div class="kpi-label">Pending Payment</div><div class="kpi-val" id="dPayPending">₹0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Completed Payment</div><div class="kpi-val" id="dPayDone">₹0</div></div>
+            <div class="kpi-card alt"><div class="kpi-label">Success Rate</div><div class="kpi-val" id="dSuccessRate">0%</div></div>
+        </div>
+    </main>
+
+    <!-- 2. NEW ORDERS & REQUESTS -->
+    <main id="viewNewOrders" class="sec-view">
+        <div class="card">
+            <div class="card-head">
+                <span>New Delivery Requests</span>
+                <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="refreshDeliverySystem()">Refresh</button>
+            </div>
+            <div id="newRequestsContainer"></div>
+        </div>
+    </main>
+
+    <!-- 3. MY DELIVERIES & ORDER LIFECYCLE -->
+    <main id="viewMyDeliveries" class="sec-view">
+        <div class="card">
+            <div class="card-head"><span>My Deliveries & Order Status</span></div>
+
+            <div class="tabs-scroll" id="orderStatusTabs">
+                <button type="button" class="tab-chip active" onclick="filterOrderTab('all', this)">All</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('accepted', this)">Accepted Orders</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('pickup_pending', this)">Pickup Pending</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('picked_up', this)">Picked Up</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('out_for_delivery', this)">Out for Delivery</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('reached_customer', this)">Reached Customer</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('delivered', this)">Delivered</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('failed', this)">Failed Delivery</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('cancelled', this)">Cancelled Orders</button>
+                <button type="button" class="tab-chip" onclick="filterOrderTab('return_pickup', this)">Return Pickup</button>
+            </div>
+
+            <div id="myDeliveriesContainer"></div>
+        </div>
+    </main>
+
+    <!-- 4. EARNINGS, SETTLEMENT & SUPPORT -->
+    <main id="viewEarnings" class="sec-view">
+        <div class="card">
+            <div class="card-head"><span>Delivery Earnings & Settlement</span></div>
+            <div class="grid-3" style="margin-bottom:10px;">
+                <div class="kpi-card"><div class="kpi-label">Available Balance</div><div class="kpi-val" id="eAvailBal">₹0</div></div>
+                <div class="kpi-card alt"><div class="kpi-label">Settled Amount</div><div class="kpi-val" id="eSettledAmt">₹0</div></div>
+                <div class="kpi-card"><div class="kpi-label">Min Withdrawal Limit</div><div class="kpi-val">₹100</div></div>
+            </div>
+
+            <form onsubmit="submitWithdrawalReq(event)">
+                <div class="grid-2">
+                    <div class="field">
+                        <label>UPI ID ya Bank Account</label>
+                        <input type="text" id="payoutDestInp" placeholder="e.g. partner@upi ya A/C" required>
+                    </div>
+                    <div class="field">
+                        <label>Withdrawal Amount (₹)</label>
+                        <input type="number" id="payoutAmtInp" min="100" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-green btn-full">Request Settlement</button>
+            </form>
+
+            <div id="payoutRequestsList" style="margin-top:12px; font-size:12px;"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><span>Help & Complaint Tickets</span></div>
+            <form onsubmit="submitSupportTicket(event)">
+                <div class="grid-2">
+                    <div class="field">
+                        <label>Issue Category</label>
+                        <select id="ticketCatInp">
+                            <option value="Payment Issue">Payment Issue</option>
+                            <option value="Order Issue">Order Issue</option>
+                            <option value="Shopkeeper Issue">Shopkeeper Issue</option>
+                            <option value="Customer Issue">Customer Issue</option>
+                            <option value="App Technical Issue">App Technical Issue</option>
+                            <option value="Emergency Support">Emergency Support</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Order ID (Optional)</label>
+                        <input type="text" id="ticketOrderIdInp" placeholder="ORD...">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Complaint / Detail *</label>
+                    <textarea id="ticketMsgInp" rows="2" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-orange btn-full">Raise Support Ticket</button>
+            </form>
+            <div id="supportTicketsList" style="margin-top:12px; font-size:12px;"></div>
+        </div>
+    </main>
+
+    <!-- 5. PARTNER REGISTRATION & PROFILE -->
+    <main id="viewProfile" class="sec-view">
+        <div class="card">
+            <div class="card-head"><span>Delivery Partner Registration & Profile</span></div>
+            <form onsubmit="savePartnerRegistration(event)">
+                <div class="grid-2">
+                    <div class="field"><label>Partner ID</label><input type="text" id="pPartnerId" readonly></div>
+                    <div class="field"><label>Poora Naam *</label><input type="text" id="pFullName" required></div>
+                    <div class="field"><label>Mobile Number *</label><input type="tel" id="pPhone" pattern="[0-9]{10}" required></div>
+                    <div class="field"><label>Email</label><input type="email" id="pEmail"></div>
+                    <div class="field"><label>Date of Birth</label><input type="date" id="pDob"></div>
+                    <div class="field"><label>PIN Code *</label><input type="number" id="pPin" required></div>
+                    <div class="field" style="grid-column:1/-1;"><label>Poora Pata (Address) *</label><input type="text" id="pAddress" required></div>
+                    <div class="field"><label>Driving License No. *</label><input type="text" id="pDlNo" required></div>
+                    <div class="field">
+                        <label>Vehicle Type *</label>
+                        <select id="pVehicleType">
+                            <option value="Bike / Motorcycle">Bike / Motorcycle</option>
+                            <option value="Scooter / EV">Scooter / EV</option>
+                            <option value="Bicycle">Bicycle</option>
+                            <option value="Auto / Mini Van">Auto / Mini Van</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Vehicle Number *</label><input type="text" id="pVehicleNo" required></div>
+                    <div class="field"><label>Bank Account / UPI *</label><input type="text" id="pBankUpi" required></div>
+                    <div class="field"><label>Emergency Contact *</label><input type="tel" id="pEmergency" pattern="[0-9]{10}" required></div>
+                    <div class="field"><label>Preferred Area</label><input type="text" id="pArea"></div>
+                </div>
+                <button type="submit" class="btn btn-green btn-full">Save & Submit Registration</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Pickup / Delivery Verification Modal -->
+    <div class="modal-bg" id="actionVerifyModal">
+        <div class="modal-sheet">
+            <div class="modal-top">
+                <h3 id="verifyModalTitle">Order Verification</h3>
+                <button type="button" class="btn btn-outline" onclick="closeModal('actionVerifyModal')">✕</button>
+            </div>
+            <div id="verifyModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div class="modal-bg" id="notifModal">
+        <div class="modal-sheet">
+            <div class="modal-top">
+                <h3>Partner Notifications</h3>
+                <button type="button" class="btn btn-outline" onclick="closeModal('notifModal')">✕</button>
+            </div>
+            <div id="notifModalBody" style="font-size:12px;"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav (5 Tabs) -->
+    <nav class="bottom-nav">
+        <div class="nav-btn active" onclick="openNavSection('viewHome', this)"><span class="ico">🏠</span><span>Home</span></div>
+        <div class="nav-btn" onclick="openNavSection('viewNewOrders', this)"><span class="ico">🆕</span><span>New Orders</span></div>
+        <div class="nav-btn" onclick="openNavSection('viewMyDeliveries', this)"><span class="ico">🛵</span><span>My Deliveries</span></div>
+        <div class="nav-btn" onclick="openNavSection('viewEarnings', this)"><span class="ico">💰</span><span>Earnings</span></div>
+        <div class="nav-btn" onclick="openNavSection('viewProfile', this)"><span class="ico">👤</span><span>Profile</span></div>
+    </nav>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhRhnSEOR9I-e5JKfC8KmCvo9volizby0",
+            authDomain: "shoppingindia-22d3e.firebaseapp.com",
+            projectId: "shoppingindia-22d3e",
+            storageBucket: "shoppingindia-22d3e.firebasestorage.app",
+            messagingSenderId: "694194677382",
+            appId: "1:694194677382:web:30db367b4e926d040ed307"
+        };
+        const FIREBASE_URL = `https://${firebaseConfig.projectId}-default-rtdb.firebaseio.com`;
+
+        let partnerProfile = JSON.parse(localStorage.getItem('ve_delivery_partner') || 'null') || {
+            partnerId: 'DLV-' + Math.floor(100000 + Math.random() * 900000),
+            fullName: '',
+            phone: '',
+            email: '',
+            dob: '',
+            pincode: '',
+            address: '',
+            dlNo: '',
+            vehicleType: 'Bike / Motorcycle',
+            vehicleNo: '',
+            bankUpi: '',
+            emergencyPhone: '',
+            preferredArea: '',
+            workingHours: '9 AM - 9 PM',
+            availabilityMode: 'Available for Orders',
+            isOnline: false,
+            approvalStatus: 'approved',
+            gps: null
+        };
+
+        let allOrders = [];
+        let activeOrderTab = 'all';
+        let payoutRequests = JSON.parse(localStorage.getItem('ve_partner_payouts') || '[]');
+        let supportTickets = JSON.parse(localStorage.getItem('ve_partner_tickets') || '[]');
+        let partnerNotifs = JSON.parse(localStorage.getItem('ve_partner_notifs') || '[]');
+
+        function esc(v) {
+            return String(v ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function addPartnerNotif(title, text) {
+            partnerNotifs.unshift({ title, text, time: new Date().toLocaleTimeString('hi-IN') });
+            partnerNotifs = partnerNotifs.slice(0, 40);
+            localStorage.setItem('ve_partner_notifs', JSON.stringify(partnerNotifs));
+            document.getElementById('notifCountBadge').innerText = partnerNotifs.length;
+        }
+
+        function applyLanguageMode() {
+            const lang = document.getElementById('langSwitcher').value;
+            document.documentElement.lang = lang === 'en' ? 'en' : 'hi';
+        }
+
+        function syncProfileToUI() {
+            const badge = document.getElementById('headerDutyBadge');
+            badge.innerText = partnerProfile.isOnline ? 'ONLINE' : 'OFFLINE';
+            badge.classList.toggle('offline', !partnerProfile.isOnline);
+
+            document.getElementById('partnerApprovalBadge').innerText = `Status: ${partnerProfile.approvalStatus || 'Pending Verification'}`;
+            document.getElementById('availModeSelect').value = partnerProfile.availabilityMode || 'Available for Orders';
+            document.getElementById('workingHoursInp').value = partnerProfile.workingHours || '';
+            document.getElementById('preferredAreaInp').value = partnerProfile.preferredArea || '';
+
+            if (partnerProfile.gps) {
+                document.getElementById('liveGpsSummary').innerText =
+                    `GPS: ${partnerProfile.gps.lat.toFixed(4)}, ${partnerProfile.gps.lng.toFixed(4)}`;
+            }
+
+            document.getElementById('pPartnerId').value = partnerProfile.partnerId;
+            document.getElementById('pFullName').value = partnerProfile.fullName || '';
+            document.getElementById('pPhone').value = partnerProfile.phone || '';
+            document.getElementById('pEmail').value = partnerProfile.email || '';
+            document.getElementById('pDob').value = partnerProfile.dob || '';
+            document.getElementById('pPin').value = partnerProfile.pincode || '';
+            document.getElementById('pAddress').value = partnerProfile.address || '';
+            document.getElementById('pDlNo').value = partnerProfile.dlNo || '';
+            document.getElementById('pVehicleType').value = partnerProfile.vehicleType || 'Bike / Motorcycle';
+            document.getElementById('pVehicleNo').value = partnerProfile.vehicleNo || '';
+            document.getElementById('pBankUpi').value = partnerProfile.bankUpi || '';
+            document.getElementById('pEmergency').value = partnerProfile.emergencyPhone || '';
+            document.getElementById('pArea').value = partnerProfile.preferredArea || '';
+        }
+
+        async function persistPartnerState() {
+            localStorage.setItem('ve_delivery_partner', JSON.stringify(partnerProfile));
+            syncProfileToUI();
+            try {
+                await fetch(`${FIREBASE_URL}/delivery_partners/${partnerProfile.partnerId}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(partnerProfile)
+                });
+            } catch (e) {}
+        }
+
+        async function setDutyOnline(online) {
+            if (online && partnerProfile.approvalStatus !== 'approved') {
+                alert("Admin approval ke bina live duty shuru nahi ho sakti.");
+                return;
+            }
+            partnerProfile.isOnline = Boolean(online);
+            await persistPartnerState();
+            addPartnerNotif(online ? 'Go Online' : 'Go Offline', `Partner duty status: ${online ? 'Online' : 'Offline'}`);
+            renderOrdersViews();
+        }
+
+        async function saveDutySettings() {
+            partnerProfile.availabilityMode = document.getElementById('availModeSelect').value;
+            partnerProfile.workingHours = document.getElementById('workingHoursInp').value.trim();
+            partnerProfile.preferredArea = document.getElementById('preferredAreaInp').value.trim();
+            await persistPartnerState();
+        }
+
+        function requestPartnerLocation() {
+            if (!navigator.geolocation) {
+                alert("Is device mein GPS geolocation support nahi hai.");
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    partnerProfile.gps = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                        updatedAt: Date.now()
+                    };
+                    await persistPartnerState();
+                },
+                () => alert("Location permission allow karein ya dobara try karein.")
+            );
+        }
+
+        async function savePartnerRegistration(e) {
+            e.preventDefault();
+            partnerProfile = {
+                ...partnerProfile,
+                fullName: document.getElementById('pFullName').value.trim(),
+                phone: document.getElementById('pPhone').value.trim(),
+                email: document.getElementById('pEmail').value.trim(),
+                dob: document.getElementById('pDob').value,
+                pincode: document.getElementById('pPin').value.trim(),
+                address: document.getElementById('pAddress').value.trim(),
+                dlNo: document.getElementById('pDlNo').value.trim(),
+                vehicleType: document.getElementById('pVehicleType').value,
+                vehicleNo: document.getElementById('pVehicleNo').value.trim(),
+                bankUpi: document.getElementById('pBankUpi').value.trim(),
+                emergencyPhone: document.getElementById('pEmergency').value.trim(),
+                preferredArea: document.getElementById('pArea').value.trim(),
+                approvalStatus: partnerProfile.approvalStatus || 'approved'
+            };
+            await persistPartnerState();
+            alert("Delivery Partner profile save ho gayi hai.");
+        }
+
+        function normalizeOrderStage(st) {
+            const s = String(st || '').toLowerCase();
+            if (s.includes('deliver') && !s.includes('out')) return 'delivered';
+            if (s.includes('out')) return 'out_for_delivery';
+            if (s.includes('reached')) return 'reached_customer';
+            if (s.includes('picked')) return 'picked_up';
+            if (s.includes('fail')) return 'failed';
+            if (s.includes('cancel')) return 'cancelled';
+            if (s.includes('return')) return 'return_pickup';
+            if (s.includes('accept') || s.includes('packed')) return 'accepted';
+            return 'new_request';
+        }
+
+        async function acceptDeliveryRequest(orderId) {
+            if (!partnerProfile.isOnline) {
+                alert("Pehle Go Online karein.");
+                return;
+            }
+            if (partnerProfile.approvalStatus !== 'approved') {
+                alert("Account approved nahi hai.");
+                return;
+            }
+            const pickupOtp = String(Math.floor(1000 + Math.random() * 9000));
+            const deliveryOtp = String(Math.floor(1000 + Math.random() * 9000));
+
+            await fetch(`${FIREBASE_URL}/orders/${orderId}.json`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    deliveryPartnerId: partnerProfile.partnerId,
+                    deliveryPartnerName: partnerProfile.fullName || partnerProfile.partnerId,
+                    deliveryStatus: 'accepted',
+                    status: 'Accepted',
+                    pickupOtp,
+                    deliveryOtp,
+                    acceptedAt: Date.now()
+                })
+            });
+            addPartnerNotif('Order Accepted', `Order #${orderId} accept kiya gaya. Pickup OTP: ${pickupOtp}`);
+            await refreshDeliverySystem();
+        }
+
+        async function rejectDeliveryRequest(orderId) {
+            await fetch(`${FIREBASE_URL}/orders/${orderId}.json`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    rejectedByPartnerId: partnerProfile.partnerId
+                })
+            });
+            await refreshDeliverySystem();
+        }
+
+        function openOrderStepModal(orderId) {
+            const ord = allOrders.find(o => o.orderId === orderId);
+            if (!ord) return;
+            const stage = normalizeOrderStage(ord.deliveryStatus || ord.status);
+            const mapDest = encodeURIComponent(ord.customerAddress || ord.shopLocation || '');
+
+            document.getElementById('verifyModalTitle').innerText = `Order #${ord.orderId} (${stage})`;
+            document.getElementById('verifyModalBody').innerHTML = `
+                <div style="margin-bottom:8px; font-size:12px;">
+                    <div><strong>Customer:</strong> ${esc(ord.customerName || '')} (${esc(ord.customerPhone || '')})</div>
+                    <div><strong>Address:</strong> ${esc(ord.customerAddress || '')}</div>
+                    <div><strong>Amount:</strong> ₹${esc(ord.totalAmount || ord.price || 0)}</div>
+                    <div style="margin-top:4px;"><strong>Pickup OTP:</strong> ${esc(ord.pickupOtp || '-')} • <strong>Delivery OTP:</strong> ${esc(ord.deliveryOtp || '-')}</div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <a href="https://www.google.com/maps/search/?api=1&query=${mapDest}" target="_blank" class="btn btn-blue" style="display:inline-block; text-decoration:none;">Open Map Navigation</a>
+                </div>
+                <div class="field">
+                    <label>Enter OTP (Pickup ya Delivery OTP)</label>
+                    <input type="text" id="verifyOtpInp" placeholder="4-digit OTP dalein">
+                </div>
+                <div class="field">
+                    <label>Failure / Return Reason (Agar delivery fail ya return ho)</label>
+                    <select id="failReasonSel">
+                        <option value="Customer Not Available">Customer Not Available</option>
+                        <option value="Customer Phone Not Reachable">Customer Phone Not Reachable</option>
+                        <option value="Wrong Address">Wrong Address</option>
+                        <option value="Customer Refused">Customer Refused</option>
+                        <option value="Shop Package Issue">Shop Package Issue</option>
+                        <option value="Damaged Package">Damaged Package</option>
+                    </select>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <button type="button" class="btn btn-orange" onclick="verifyAndAdvanceOrder('${esc(ord.orderId)}', 'picked_up', '${esc(ord.pickupOtp || '')}')">Verify & Picked Up</button>
+                    <button type="button" class="btn btn-blue" onclick="directStageUpdate('${esc(ord.orderId)}', 'out_for_delivery', 'Out for Delivery')">Out for Delivery</button>
+                    <button type="button" class="btn btn-blue" onclick="directStageUpdate('${esc(ord.orderId)}', 'reached_customer', 'Reached Customer')">Reached Customer</button>
+                    <button type="button" class="btn btn-green" onclick="verifyAndAdvanceOrder('${esc(ord.orderId)}', 'delivered', '${esc(ord.deliveryOtp || '')}')">Verify OTP & Delivered</button>
+                    <button type="button" class="btn btn-red" onclick="markOrderFailed('${esc(ord.orderId)}')">Failed Delivery</button>
+                    <button type="button" class="btn btn-outline" onclick="directStageUpdate('${esc(ord.orderId)}', 'return_pickup', 'Return Pickup')">Return Pickup</button>
+                </div>
+            `;
+            document.getElementById('actionVerifyModal').classList.add('open');
+        }
+
+        async function verifyAndAdvanceOrder(orderId, targetStage, expectedOtp) {
+            const entered = document.getElementById('verifyOtpInp').value.trim();
+            if (!expectedOtp || entered !== String(expectedOtp).trim()) {
+                alert("Sahi 4-digit OTP dalein.");
+                return;
+            }
+            const label = targetStage === 'delivered' ? 'Delivered' : 'Picked Up';
+            const updates = {
+                deliveryStatus: targetStage,
+                status: label
+            };
+            if (targetStage === 'delivered') {
+                const ord = allOrders.find(o => o.orderId === orderId);
+                const amt = Number(ord?.totalAmount || ord?.price || 0);
+                updates.partnerEarning = Math.max(20, Math.round(amt * 0.1));
+                updates.deliveredAt = Date.now();
+            }
+            await fetch(`${FIREBASE_URL}/orders/${orderId}.json`, {
+                method: 'PATCH',
+                body: JSON.stringify(updates)
+            });
+            closeModal('actionVerifyModal');
+            addPartnerNotif(label, `Order #${orderId} status ${label} ho gaya.`);
+            await refreshDeliverySystem();
+        }
+
+        async function directStageUpdate(orderId, stageCode, label) {
+            await fetch(`${FIREBASE_URL}/orders/${orderId}.json`, {
+                method: 'PATCH',
+                body: JSON.stringify({ deliveryStatus: stageCode, status: label })
+            });
+            closeModal('actionVerifyModal');
+            await refreshDeliverySystem();
+        }
+
+        async function markOrderFailed(orderId) {
+            const reason = document.getElementById('failReasonSel').value;
+            await fetch(`${FIREBASE_URL}/orders/${orderId}.json`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    deliveryStatus: 'failed',
+                    status: `Failed (${reason})`,
+                    failureReason: reason
+                })
+            });
+            closeModal('actionVerifyModal');
+            await refreshDeliverySystem();
+        }
+
+        function computePartnerStats() {
+            const mine = allOrders.filter(o => o.deliveryPartnerId === partnerProfile.partnerId);
+            const now = Date.now();
+            const dayAgo = now - 86400000;
+            const weekAgo = now - 7 * 86400000;
+            const monthAgo = now - 30 * 86400000;
+
+            const deliveredAll = mine.filter(o => normalizeOrderStage(o.deliveryStatus || o.status) === 'delivered');
+            const todayAll = mine.filter(o => (o.createdAt || o.acceptedAt || 0) >= dayAgo);
+            const todayDone = deliveredAll.filter(o => (o.deliveredAt || o.createdAt || 0) >= dayAgo);
+
+            const pending = mine.filter(o => !['delivered', 'cancelled'].includes(normalizeOrderStage(o.deliveryStatus || o.status))).length;
+            const active = mine.filter(o => ['accepted', 'picked_up', 'out_for_delivery', 'reached_customer'].includes(normalizeOrderStage(o.deliveryStatus || o.status))).length;
+            const cancelled = mine.filter(o => normalizeOrderStage(o.deliveryStatus || o.status) === 'cancelled').length;
+
+            const earnOf = (o) => Number(o.partnerEarning) || Math.max(20, Math.round((Number(o.totalAmount || o.price || 0)) * 0.1));
+            const earnToday = deliveredAll.filter(o => (o.deliveredAt || o.createdAt || 0) >= dayAgo).reduce((s, o) => s + earnOf(o), 0);
+            const earnWeek = deliveredAll.filter(o => (o.deliveredAt || o.createdAt || 0) >= weekAgo).reduce((s, o) => s + earnOf(o), 0);
+            const earnMonth = deliveredAll.filter(o => (o.deliveredAt || o.createdAt || 0) >= monthAgo).reduce((s, o) => s + earnOf(o), 0);
+            const earnTotal = deliveredAll.reduce((s, o) => s + earnOf(o), 0);
+
+            const settledAmt = payoutRequests.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const availBal = Math.max(0, earnTotal - settledAmt);
+
+            const finishedCount = deliveredAll.length + mine.filter(o => normalizeOrderStage(o.deliveryStatus || o.status) === 'failed').length;
+            const successRate = finishedCount > 0 ? Math.round((deliveredAll.length / finishedCount) * 100) : 0;
+
+            document.getElementById('dTodayTotal').innerText = todayAll.length;
+            document.getElementById('dTodayDone').innerText = todayDone.length;
+            document.getElementById('dPending').innerText = pending;
+            document.getElementById('dActive').innerText = active;
+            document.getElementById('dCancelled').innerText = cancelled;
+            document.getElementById('dEarnToday').innerText = `₹${earnToday}`;
+            document.getElementById('dEarnWeek').innerText = `₹${earnWeek}`;
+            document.getElementById('dEarnMonth').innerText = `₹${earnMonth}`;
+            document.getElementById('dEarnTotal').innerText = `₹${earnTotal}`;
+            document.getElementById('dPayPending').innerText = `₹${availBal}`;
+            document.getElementById('dPayDone').innerText = `₹${settledAmt}`;
+            document.getElementById('dSuccessRate').innerText = `${successRate}%`;
+
+            document.getElementById('eAvailBal').innerText = `₹${availBal}`;
+            document.getElementById('eSettledAmt').innerText = `₹${settledAmt}`;
+        }
+
+        function renderOrdersViews() {
+            computePartnerStats();
+
+            const reqBox = document.getElementById('newRequestsContainer');
+            const availableReqs = allOrders.filter(o =>
+                !o.deliveryPartnerId &&
+                o.rejectedByPartnerId !== partnerProfile.partnerId &&
+                normalizeOrderStage(o.status) !== 'cancelled'
+            );
+
+            if (!availableReqs.length) {
+                reqBox.innerHTML = `<div class="empty-state">Abhi koi naya delivery request nahi hai.</div>`;
+            } else {
+                reqBox.innerHTML = availableReqs.map(o => `
+                    <div class="order-box">
+                        <div class="order-top">
+                            <span>Order #${esc(o.orderId)}</span>
+                            <span style="color:var(--green-dark);">₹${esc(o.totalAmount || o.price || 0)}</span>
+                        </div>
+                        <div class="order-meta">
+                            <div><strong>Customer:</strong> ${esc(o.customerName || '')} • ${esc(o.customerAddress || '')}</div>
+                            <div><strong>Shop:</strong> ${esc(o.shopName || 'Marketplace Shop')} • ${esc(o.shopLocation || '')}</div>
+                        </div>
+                        <div class="order-btns">
+                            <button type="button" class="btn btn-green" onclick="acceptDeliveryRequest('${esc(o.orderId)}')">Accept Order</button>
+                            <button type="button" class="btn btn-red" onclick="rejectDeliveryRequest('${esc(o.orderId)}')">Reject Order</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const myBox = document.getElementById('myDeliveriesContainer');
+            let mine = allOrders.filter(o => o.deliveryPartnerId === partnerProfile.partnerId);
+            if (activeOrderTab !== 'all') {
+                mine = mine.filter(o => normalizeOrderStage(o.deliveryStatus || o.status) === activeOrderTab);
+            }
+
+            if (!mine.length) {
+                myBox.innerHTML = `<div class="empty-state">Is tab mein koi delivery order nahi hai.</div>`;
+            } else {
+                myBox.innerHTML = mine.map(o => `
+                    <div class="order-box">
+                        <div class="order-top">
+                            <span>Order #${esc(o.orderId)}</span>
+                            <span style="color:var(--blue);">${esc(o.status || o.deliveryStatus || 'Accepted')}</span>
+                        </div>
+                        <div class="order-meta">
+                            <div><strong>Customer:</strong> ${esc(o.customerName || '')} (${esc(o.customerPhone || '')})</div>
+                            <div><strong>Address:</strong> ${esc(o.customerAddress || '')}</div>
+                        </div>
+                        <div class="order-btns">
+                            <button type="button" class="btn btn-orange" onclick="openOrderStepModal('${esc(o.orderId)}')">Verify & Update Status</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function filterOrderTab(tabKey, el) {
+            activeOrderTab = tabKey;
+            document.querySelectorAll('#orderStatusTabs .tab-chip').forEach(c => c.classList.remove('active'));
+            if (el) el.classList.add('active');
+            renderOrdersViews();
+        }
+
+        function submitWithdrawalReq(e) {
+            e.preventDefault();
+            const dest = document.getElementById('payoutDestInp').value.trim();
+            const amt = Number(document.getElementById('payoutAmtInp').value) || 0;
+            const availText = document.getElementById('eAvailBal').innerText.replace(/[^0-9]/g, '');
+            const avail = Number(availText) || 0;
+
+            if (amt < 100) {
+                alert("Minimum withdrawal limit ₹100 hai.");
+                return;
+            }
+            if (amt > avail) {
+                alert("Available balance se zyada withdrawal request nahi ho sakti.");
+                return;
+            }
+            payoutRequests.unshift({
+                id: 'PAY-' + Date.now().toString().slice(-6),
+                dest,
+                amount: amt,
+                status: 'Settlement Requested',
+                time: new Date().toLocaleString('hi-IN')
+            });
+            localStorage.setItem('ve_partner_payouts', JSON.stringify(payoutRequests));
+            document.getElementById('payoutDestInp').value = '';
+            document.getElementById('payoutAmtInp').value = '';
+            renderEarningsAndTickets();
+        }
+
+        function submitSupportTicket(e) {
+            e.preventDefault();
+            const cat = document.getElementById('ticketCatInp').value;
+            const ordId = document.getElementById('ticketOrderIdInp').value.trim();
+            const msg = document.getElementById('ticketMsgInp').value.trim();
+
+            supportTickets.unshift({
+                ticketId: 'TKT-' + Date.now().toString().slice(-6),
+                category: cat,
+                orderId: ordId,
+                message: msg,
+                status: 'Open',
+                time: new Date().toLocaleString('hi-IN')
+            });
+            localStorage.setItem('ve_partner_tickets', JSON.stringify(supportTickets));
+            document.getElementById('ticketOrderIdInp').value = '';
+            document.getElementById('ticketMsgInp').value = '';
+            renderEarningsAndTickets();
+        }
+
+        function renderEarningsAndTickets() {
+            document.getElementById('payoutRequestsList').innerHTML = payoutRequests.length
+                ? payoutRequests.map(r => `<div style="padding:5px 0; border-bottom:1px solid var(--border);"><strong>${esc(r.id)}</strong> • ₹${esc(r.amount)} → ${esc(r.dest)} (${esc(r.status)})</div>`).join('')
+                : '';
+
+            document.getElementById('supportTicketsList').innerHTML = supportTickets.length
+                ? supportTickets.map(t => `<div style="padding:6px 0; border-bottom:1px solid var(--border);"><strong>${esc(t.ticketId)}</strong> [${esc(t.category)}] • <strong>${esc(t.status)}</strong><br>${esc(t.message)}</div>`).join('')
+                : '';
+        }
+
+        async function refreshDeliverySystem() {
+            try {
+                const res = await fetch(`${FIREBASE_URL}/orders.json`);
+                const data = await res.json();
+                allOrders = data ? Object.keys(data).map(id => ({ orderId: id, ...data[id] })) : [];
+                renderOrdersViews();
+                renderEarningsAndTickets();
+            } catch (e) {}
+        }
+
+        function openModal(id) {
+            if (id === 'notifModal') {
+                document.getElementById('notifModalBody').innerHTML = partnerNotifs.length
+                    ? partnerNotifs.map(n => `<div style="padding:7px 0; border-bottom:1px solid var(--border);"><strong>${esc(n.title)}</strong><br>${esc(n.text)}<br><span style="font-size:10px; color:var(--muted);">${esc(n.time)}</span></div>`).join('')
+                    : `<div class="empty-state">Abhi koi notification nahi hai.</div>`;
+            }
+            document.getElementById(id).classList.add('open');
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        function openNavSection(secId, tabEl) {
+            document.querySelectorAll('.sec-view').forEach(s => s.classList.remove('active'));
+            document.getElementById(secId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if (tabEl) tabEl.classList.add('active');
+            renderOrdersViews();
+            renderEarningsAndTickets();
+        }
+
+        syncProfileToUI();
+        document.getElementById('notifCountBadge').innerText = partnerNotifs.length;
+        refreshDeliverySystem();
+        setInterval(refreshDeliverySystem, 5000);
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getDatabase } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getStorage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const storage = getStorage(app);
+        window.vastraDeliveryPartnerFirebase = { app, db, storage, config: firebaseConfig };
+    </script>
+</body>
+</html>
